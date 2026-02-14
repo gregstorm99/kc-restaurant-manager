@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KC Restaurant Manager</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const Search = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg>;
+        const Plus = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>;
+        const Edit2 = () => <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>;
+        const Trash2 = () => <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>;
+        const Save = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>;
+        const X = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>;
+
+        const initialRestaurants = [
+          { id: '1', name: "Penny's in the Village", status: 'to-try', area: '', notes: '', rating: '' },
+          { id: '2', name: 'The Wise Guy', status: 'to-try', area: 'Downtown/River Market', notes: 'Tried once, Rockhill Grille owners', rating: '' },
+          { id: '3', name: 'Crossroads Cantina', status: 'to-try', area: '', notes: 'New, owners of Rockhill Grille', rating: '' },
+          { id: '4', name: 'Casa Ama', status: 'to-try', area: 'South of Plaza', notes: "Salty Iguana space, opens in March, Robin Krause/Billie's Grocery", rating: '' },
+          { id: '5', name: 'Vertice', status: 'to-try', area: 'Plaza', notes: 'Plaza Parkway Social space, opens in March, owner of 3rd Street Social, Summit', rating: '' },
+          { id: '6', name: "Ting's Filipino Bistro", status: 'to-try', area: 'River Market', notes: '', rating: '' },
+          { id: '7', name: 'Mesob', status: 'to-try', area: 'Midtown', notes: '36th & Broadway', rating: '' },
+          { id: '8', name: 'Room 39', status: 'to-try', area: '', notes: '', rating: '' },
+          { id: '9', name: 'Acre', status: 'to-try', area: 'Parkville', notes: '', rating: '' },
+          { id: '10', name: 'Crossroads Hotel - Lazia', status: 'to-try', area: 'Downtown', notes: '', rating: '' },
+          { id: '11', name: '1587', status: 'to-try', area: '', notes: '', rating: '' },
+          { id: '12', name: "Valentino's Pizza", status: 'to-try', area: 'Overland Park', notes: '', rating: '' },
+          { id: '13', name: 'Oil on Linen', status: 'to-try', area: 'Plaza', notes: 'Kemper Museum', rating: '' },
+          { id: '14', name: "Bo Ling's", status: 'tried', area: 'Plaza', notes: '', rating: '' },
+          { id: '15', name: 'Buca di Beppo', status: 'tried', area: 'Plaza', notes: '', rating: '' },
+          { id: '16', name: 'Cafe Trio', status: 'tried', area: 'Plaza', notes: '', rating: '' },
+          { id: '17', name: 'Capital Grille', status: 'tried', area: 'Plaza', notes: '', rating: '' },
+          { id: '18', name: 'Cheesecake Factory', status: 'tried', area: 'Plaza', notes: '', rating: '' },
+          { id: '19', name: 'Classic Cup', status: 'tried', area: 'Plaza', notes: '', rating: '' },
+          { id: '20', name: "Eddie V's", status: 'tried', area: 'Plaza', notes: '', rating: '' },
+          { id: '21', name: 'Gram & Dun', status: 'tried', area: 'Plaza', notes: '', rating: '' },
+          { id: '22', name: 'Granfalloon', status: 'tried', area: 'Plaza', notes: '', rating: '' },
+          { id: '23', name: 'Jack Stack BBQ', status: 'tried', area: 'Plaza', notes: '', rating: '' },
+          { id: '24', name: "JJ's", status: 'tried', area: 'Plaza', notes: '', rating: '' },
+          { id: '25', name: 'Kona Grill', status: 'tried', area: 'Plaza', notes: '', rating: '' },
+          { id: '26', name: "McCormick & Schmick's", status: 'tried', area: 'Plaza', notes: '', rating: '' },
+          { id: '27', name: 'Ocean Prime', status: 'tried', area: 'Plaza', notes: '', rating: '' },
+          { id: '28', name: 'Panera', status: 'tried', area: 'Plaza', notes: '', rating: '' },
+          { id: '29', name: "PF Chang's", status: 'tried', area: 'Plaza', notes: '', rating: '' },
+          { id: '30', name: 'Prime Social', status: 'tried', area: 'Plaza', notes: '', rating: '' },
+          { id: '31', name: 'Rye', status: 'tried', area: 'Plaza', notes: '', rating: '' },
+          { id: '32', name: 'Taha Mexican Kitchen', status: 'tried', area: 'Plaza', notes: '', rating: '' },
+          { id: '33', name: 'True Food Kitchen', status: 'tried', area: 'Plaza', notes: '', rating: '' },
+          { id: '34', name: 'Aixois', status: 'tried', area: 'South of Plaza', notes: '', rating: '' },
+          { id: '35', name: "Andre's", status: 'tried', area: 'South of Plaza', notes: '', rating: '' },
+          { id: '36', name: 'Bacaro Primo', status: 'tried', area: 'South of Plaza', notes: '', rating: '' },
+          { id: '37', name: 'Bella Napoli', status: 'tried', area: 'South of Plaza', notes: '', rating: '' },
+          { id: '38', name: 'BRGR', status: 'tried', area: 'South of Plaza', notes: '', rating: '' },
+          { id: '39', name: 'Brookside Barrio', status: 'tried', area: 'South of Plaza', notes: '', rating: '' },
+          { id: '40', name: 'Cafe Provence', status: 'tried', area: 'South of Plaza', notes: '', rating: '' },
+          { id: '41', name: "Charleston's", status: 'tried', area: 'South of Plaza', notes: '', rating: '' },
+          { id: '42', name: 'Chipotle', status: 'tried', area: 'South of Plaza', notes: '', rating: '' },
+          { id: '43', name: 'Hawaiian Bros', status: 'tried', area: 'South of Plaza', notes: '', rating: '' },
+          { id: '44', name: "Minsky's Pizza", status: 'tried', area: 'South of Plaza', notes: '', rating: '' },
+          { id: '45', name: 'Osteria Il Centro', status: 'tried', area: 'South of Plaza', notes: '', rating: '' },
+          { id: '46', name: 'Red Door Grill', status: 'tried', area: 'South of Plaza', notes: '', rating: '' },
+          { id: '47', name: 'The Mixx', status: 'tried', area: 'South of Plaza', notes: '', rating: '' },
+          { id: '48', name: 'Third Street Social', status: 'tried', area: 'South of Plaza', notes: '', rating: '' },
+          { id: '49', name: 'Va Bene', status: 'tried', area: 'South of Plaza', notes: '', rating: '' },
+          { id: '50', name: 'Verbena', status: 'tried', area: 'South of Plaza', notes: '', rating: '' },
+          { id: '51', name: 'Waldo Pizza', status: 'tried', area: 'South of Plaza', notes: '', rating: '' },
+          { id: '52', name: 'Waldo Thai', status: 'tried', area: 'South of Plaza', notes: '', rating: '' },
+          { id: '53', name: "Billie's Grocery", status: 'tried', area: 'Midtown & Westport', notes: '', rating: '' },
+          { id: '54', name: 'Chewology', status: 'tried', area: 'Midtown & Westport', notes: '', rating: '' },
+          { id: '55', name: 'Denver Biscuit Co', status: 'tried', area: 'Midtown & Westport', notes: '', rating: '' },
+          { id: '56', name: 'First Watch', status: 'tried', area: 'Midtown & Westport', notes: '', rating: '' },
+          { id: '57', name: 'Genghis Khan', status: 'tried', area: 'Midtown & Westport', notes: '', rating: '' },
+          { id: '58', name: "Lulu's Thai Noodle Shop", status: 'tried', area: 'Midtown & Westport', notes: '', rating: '' },
+          { id: '59', name: 'Panera', status: 'tried', area: 'Midtown & Westport', notes: '', rating: '' },
+          { id: '60', name: 'Q39 BBQ', status: 'tried', area: 'Midtown & Westport', notes: '', rating: '' },
+          { id: '61', name: 'Succotash', status: 'tried', area: 'Midtown & Westport', notes: '', rating: '' },
+          { id: '62', name: 'Taco Republic', status: 'tried', area: 'Midtown & Westport', notes: '', rating: '' },
+          { id: '63', name: 'Tailleur', status: 'tried', area: 'Midtown & Westport', notes: '', rating: '' },
+          { id: '64', name: 'Campesino', status: 'tried', area: 'Johnson Drive', notes: '', rating: '' },
+          { id: '65', name: 'The Peanut', status: 'tried', area: 'Johnson Drive', notes: '', rating: '' },
+          { id: '66', name: "Anton's", status: 'tried', area: 'Downtown/River Market', notes: '', rating: '' },
+          { id: '67', name: 'Baramee Thai Bistro', status: 'tried', area: 'Downtown/River Market', notes: '', rating: '' },
+          { id: '68', name: 'Blue Bird Bistro', status: 'tried', area: 'Downtown/River Market', notes: '', rating: '' },
+          { id: '69', name: 'BRGR', status: 'tried', area: 'Downtown/River Market', notes: '', rating: '' },
+          { id: '70', name: "Bristol's", status: 'tried', area: 'Downtown/River Market', notes: '', rating: '' },
+          { id: '71', name: 'Brown & Loe', status: 'tried', area: 'Downtown/River Market', notes: '', rating: '' },
+          { id: '72', name: 'Freestyle Poke', status: 'tried', area: 'Downtown/River Market', notes: '', rating: '' },
+          { id: '73', name: "Garozzo's", status: 'tried', area: 'Downtown/River Market', notes: '', rating: '' },
+          { id: '74', name: 'Grinders', status: 'tried', area: 'Downtown/River Market', notes: '', rating: '' },
+          { id: '75', name: 'La Bodega', status: 'tried', area: 'Downtown/River Market', notes: '', rating: '' },
+          { id: '76', name: 'Le Fou Frog', status: 'tried', area: 'Downtown/River Market', notes: '', rating: '' },
+          { id: '77', name: "Lidia's", status: 'tried', area: 'Downtown/River Market', notes: '', rating: '' },
+          { id: '78', name: 'Lula Southern Cookhouse', status: 'tried', area: 'Downtown/River Market', notes: '', rating: '' },
+          { id: '79', name: "Lulu's Thai Noodle Shop", status: 'tried', area: 'Downtown/River Market', notes: '', rating: '' },
+          { id: '80', name: 'Session Taco', status: 'tried', area: 'Downtown/River Market', notes: 'Renamed from Mission Taco', rating: '' },
+          { id: '81', name: 'The Farmhouse', status: 'tried', area: 'Downtown/River Market', notes: '', rating: '' },
+          { id: '82', name: "Tom's Town", status: 'tried', area: 'Downtown/River Market', notes: '', rating: '' },
+          { id: '83', name: 'Rockhill Grille', status: 'tried', area: 'Downtown/River Market', notes: '', rating: '' },
+          { id: '84', name: 'Westside Local', status: 'tried', area: 'Downtown/River Market', notes: '', rating: '' },
+          { id: '85', name: 'Wise Guy', status: 'tried', area: 'Downtown/River Market', notes: '', rating: '' },
+          { id: '86', name: 'China Wok', status: 'tried', area: 'Northland', notes: '', rating: '' },
+          { id: '87', name: 'Chipotle', status: 'tried', area: 'Northland', notes: '', rating: '' },
+          { id: '88', name: 'Hawaiian Bros', status: 'tried', area: 'Northland', notes: 'North KC', rating: '' },
+          { id: '89', name: "Jason's Deli", status: 'tried', area: 'Northland', notes: '', rating: '' },
+          { id: '90', name: "Jimmy John's", status: 'tried', area: 'Northland', notes: '', rating: '' },
+          { id: '91', name: 'Luna Azteca', status: 'tried', area: 'Northland', notes: '', rating: '' },
+          { id: '92', name: "Margarita's", status: 'tried', area: 'Northland', notes: 'North Oak', rating: '' },
+          { id: '93', name: "Minsky's Pizza", status: 'tried', area: 'Northland', notes: '', rating: '' },
+          { id: '94', name: "Nick & Jake's", status: 'tried', area: 'Northland', notes: '', rating: '' },
+          { id: '95', name: 'Panera Bread', status: 'tried', area: 'Northland', notes: '', rating: '' },
+          { id: '96', name: 'Piropos', status: 'tried', area: 'Northland', notes: 'Briarcliff', rating: '' },
+          { id: '97', name: 'SPIN! Pizza', status: 'tried', area: 'Northland', notes: '', rating: '' },
+          { id: '98', name: 'Stone Canyon Pizza', status: 'tried', area: 'Northland', notes: 'Parkville', rating: '' },
+          { id: '99', name: 'Tasty Thai', status: 'tried', area: 'Northland', notes: '', rating: '' },
+          { id: '100', name: 'The Peanut', status: 'tried', area: 'Northland', notes: '', rating: '' },
+          { id: '101', name: 'Trezo Mare', status: 'tried', area: 'Northland', notes: 'Briarcliff', rating: '' },
+          { id: '102', name: 'Twisted Fresh', status: 'tried', area: 'Northland', notes: '', rating: '' },
+          { id: '103', name: '54th Street', status: 'tried', area: 'Zona Rosa', notes: '', rating: '' },
+          { id: '104', name: "Bo Ling's", status: 'tried', area: 'Zona Rosa', notes: '', rating: '' },
+          { id: '105', name: 'Bravo!', status: 'tried', area: 'Zona Rosa', notes: '', rating: '' },
+          { id: '106', name: 'Buffalo Wild Wings', status: 'tried', area: 'Zona Rosa', notes: '', rating: '' },
+          { id: '107', name: 'Granite City', status: 'tried', area: 'Zona Rosa', notes: '', rating: '' },
+          { id: '108', name: 'Red Robin', status: 'tried', area: 'Zona Rosa', notes: '', rating: '' },
+          { id: '109', name: 'Smokehouse BBQ', status: 'tried', area: 'Zona Rosa', notes: '', rating: '' },
+          { id: '110', name: 'Tom Fooleries', status: 'closed', area: 'Zona Rosa', notes: '', rating: '' },
+          { id: '111', name: "Ted's Montana Grill", status: 'closed', area: 'Zona Rosa', notes: '', rating: '' },
+          { id: '112', name: "Houlihan's", status: 'closed', area: 'Plaza', notes: '', rating: '' },
+          { id: '113', name: 'California Pizza Kitchen', status: 'closed', area: 'Plaza', notes: '', rating: '' },
+          { id: '114', name: "Houston's", status: 'closed', area: 'Plaza', notes: 'Jan 2017', rating: '' },
+          { id: '115', name: 'Gordon Biersch', status: 'closed', area: 'Downtown', notes: '', rating: '' },
+          { id: '116', name: 'Pizza Bella', status: 'closed', area: 'Downtown', notes: '', rating: '' },
+          { id: '117', name: "Houlihan's", status: 'closed', area: 'Northland', notes: '', rating: '' },
+          { id: '118', name: 'Stone Canyon Pizza', status: 'closed', area: 'Zona Rosa', notes: '', rating: '' },
+          { id: '119', name: 'The Oliver', status: 'closed', area: 'Plaza', notes: '', rating: '' },
+          { id: '120', name: 'Hogshead', status: 'closed', area: 'Plaza', notes: '', rating: '' },
+          { id: '121', name: 'Parkway Social', status: 'closed', area: 'Plaza', notes: '', rating: '' },
+          { id: '122', name: "Abuelo's", status: 'closed', area: 'Zona Rosa', notes: '', rating: '' },
+          { id: '123', name: 'Bar Louie', status: 'closed', area: 'Zona Rosa', notes: '', rating: '' },
+          { id: '124', name: 'Ruby Tuesday', status: 'closed', area: 'Near KCI', notes: '', rating: '' },
+          { id: '125', name: 'Zocalo', status: 'closed', area: 'Plaza', notes: 'Jan 2023', rating: '' },
+          { id: '126', name: 'Saki', status: 'closed', area: 'Northland', notes: '2023', rating: '' },
+          { id: '127', name: 'Genghis Khan', status: 'closed', area: 'Westport', notes: 'Aug 2023', rating: '' },
+          { id: '128', name: 'Jax Fish House', status: 'closed', area: 'Plaza', notes: 'Jan 2024', rating: '' },
+          { id: '129', name: 'Bonefish Grill', status: 'closed', area: 'Northland', notes: '18 yrs, Feb 2024', rating: '' },
+          { id: '130', name: 'On The Border', status: 'closed', area: 'Northland', notes: '22+ yrs, Mar 2024', rating: '' },
+          { id: '131', name: "Chuy's", status: 'closed', area: 'Plaza', notes: 'June 2024', rating: '' },
+          { id: '132', name: 'Blu Hwy', status: 'closed', area: 'South Plaza', notes: 'Jan 2025', rating: '' },
+          { id: '133', name: 'Mission Taco', status: 'closed', area: 'South Plaza', notes: 'Jan 2025', rating: '' },
+          { id: '134', name: "Brio's", status: 'closed', area: 'Plaza', notes: 'Jan 2025', rating: '' },
+          { id: '135', name: 'SPIN! Pizza', status: 'closed', area: 'South Plaza', notes: 'Jan 2025', rating: '' },
+          { id: '136', name: 'Salty Iguana', status: 'closed', area: 'South Plaza', notes: 'Mar 2025', rating: '' },
+          { id: '137', name: 'Seasons 52', status: 'closed', area: 'Plaza', notes: 'May 2025', rating: '' },
+        ];
+
+        function KCRestaurantManager() {
+          const [restaurants, setRestaurants] = useState([]);
+          const [loading, setLoading] = useState(true);
+          const [searchTerm, setSearchTerm] = useState('');
+          const [statusFilter, setStatusFilter] = useState('all');
+          const [areaFilter, setAreaFilter] = useState('all');
+          const [editingId, setEditingId] = useState(null);
+          const [editForm, setEditForm] = useState({});
+          const [isAddingNew, setIsAddingNew] = useState(false);
+          const [newRestaurant, setNewRestaurant] = useState({
+            name: '', status: 'to-try', area: '', notes: '', rating: ''
+          });
+
+          useEffect(() => {
+            loadData();
+          }, []);
+
+          const loadData = () => {
+            try {
+              const stored = localStorage.getItem('kc-restaurants');
+              if (stored) {
+                setRestaurants(JSON.parse(stored));
+              } else {
+                setRestaurants(initialRestaurants);
+                localStorage.setItem('kc-restaurants', JSON.stringify(initialRestaurants));
+              }
+            } catch (error) {
+              console.log('Loading initial data');
+              setRestaurants(initialRestaurants);
+              localStorage.setItem('kc-restaurants', JSON.stringify(initialRestaurants));
+            }
+            setLoading(false);
+          };
+
+          const saveData = (newData) => {
+            try {
+              localStorage.setItem('kc-restaurants', JSON.stringify(newData));
+              setRestaurants(newData);
+            } catch (error) {
+              console.error('Error saving:', error);
+              alert('Error saving data. Please try again.');
+            }
+          };
+
+          const handleEdit = (restaurant) => {
+            setEditingId(restaurant.id);
+            setEditForm({ ...restaurant });
+          };
+
+          const handleSave = () => {
+            const updated = restaurants.map(r => r.id === editingId ? editForm : r);
+            saveData(updated);
+            setEditingId(null);
+          };
+
+          const handleDelete = (id) => {
+            if (confirm('Are you sure you want to delete this restaurant?')) {
+              const updated = restaurants.filter(r => r.id !== id);
+              saveData(updated);
+            }
+          };
+
+          const handleAddNew = () => {
+            const newId = String(Math.max(...restaurants.map(r => parseInt(r.id))) + 1);
+            const restaurant = { ...newRestaurant, id: newId };
+            const updated = [...restaurants, restaurant];
+            saveData(updated);
+            setIsAddingNew(false);
+            setNewRestaurant({ name: '', status: 'to-try', area: '', notes: '', rating: '' });
+          };
+
+          const areas = ['all', ...new Set(restaurants.map(r => r.area).filter(a => a))].sort();
+
+          const filteredRestaurants = restaurants.filter(r => {
+            const matchesSearch = r.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                                 r.notes.toLowerCase().includes(searchTerm.toLowerCase());
+            const matchesStatus = statusFilter === 'all' || r.status === statusFilter;
+            const matchesArea = areaFilter === 'all' || r.area === areaFilter;
+            return matchesSearch && matchesStatus && matchesArea;
+          });
+
+          const toTry = filteredRestaurants.filter(r => r.status === 'to-try');
+          const tried = filteredRestaurants.filter(r => r.status === 'tried');
+          const closed = filteredRestaurants.filter(r => r.status === 'closed');
+
+          const StatusBadge = ({ status }) => {
+            const colors = {
+              'to-try': 'bg-blue-100 text-blue-800',
+              'tried': 'bg-green-100 text-green-800',
+              'closed': 'bg-gray-100 text-gray-800'
+            };
+            const labels = {
+              'to-try': 'To Try',
+              'tried': 'Tried',
+              'closed': 'Closed'
+            };
+            return <span className={`px-2 py-1 rounded-full text-xs font-medium ${colors[status]}`}>{labels[status]}</span>;
+          };
+
+          const RestaurantCard = ({ restaurant }) => {
+            const isEditing = editingId === restaurant.id;
+            
+            if (isEditing) {
+              return (
+                <div className="bg-white p-4 rounded-lg shadow border-2 border-blue-400">
+                  <div className="space-y-3">
+                    <input
+                      type="text"
+                      value={editForm.name}
+                      onChange={(e) => setEditForm({...editForm, name: e.target.value})}
+                      className="w-full px-3 py-2 border rounded"
+                      placeholder="Restaurant name"
+                    />
+                    <div className="grid grid-cols-2 gap-2">
+                      <select
+                        value={editForm.status}
+                        onChange={(e) => setEditForm({...editForm, status: e.target.value})}
+                        className="px-3 py-2 border rounded"
+                      >
+                        <option value="to-try">To Try</option>
+                        <option value="tried">Tried</option>
+                        <option value="closed">Closed</option>
+                      </select>
+                      <input
+                        type="text"
+                        value={editForm.area}
+                        onChange={(e) => setEditForm({...editForm, area: e.target.value})}
+                        className="px-3 py-2 border rounded"
+                        placeholder="Area"
+                      />
+                    </div>
+                    <input
+                      type="text"
+                      value={editForm.rating}
+                      onChange={(e) => setEditForm({...editForm, rating: e.target.value})}
+                      className="w-full px-3 py-2 border rounded"
+                      placeholder="Rating (e.g., 4.5/5)"
+                    />
+                    <textarea
+                      value={editForm.notes}
+                      onChange={(e) => setEditForm({...editForm, notes: e.target.value})}
+                      className="w-full px-3 py-2 border rounded"
+                      placeholder="Notes"
+                      rows="2"
+                    />
+                    <div className="flex gap-2">
+                      <button
+                        onClick={handleSave}
+                        className="flex-1 bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 flex items-center justify-center gap-2"
+                      >
+                        <Save /> Save
+                      </button>
+                      <button
+                        onClick={() => setEditingId(null)}
+                        className="flex-1 bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600 flex items-center justify-center gap-2"
+                      >
+                        <X /> Cancel
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            }
+
+            return (
+              <div className="bg-white p-4 rounded-lg shadow hover:shadow-md transition-shadow">
+                <div className="flex justify-between items-start mb-2">
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-lg">{restaurant.name}</h3>
+                    {restaurant.area && <p className="text-sm text-gray-600">{restaurant.area}</p>}
+                  </div>
+                  <StatusBadge status={restaurant.status} />
+                </div>
+                {restaurant.rating && (
+                  <div className="text-yellow-600 font-medium mb-1">★ {restaurant.rating}</div>
+                )}
+                {restaurant.notes && (
+                  <p className="text-sm text-gray-700 mb-3">{restaurant.notes}</p>
+                )}
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => handleEdit(restaurant)}
+                    className="flex-1 bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600 flex items-center justify-center gap-1 text-sm"
+                  >
+                    <Edit2 /> Edit
+                  </button>
+                  <button
+                    onClick={() => handleDelete(restaurant.id)}
+                    className="flex-1 bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600 flex items-center justify-center gap-1 text-sm"
+                  >
+                    <Trash2 /> Delete
+                  </button>
+                </div>
+              </div>
+            );
+          };
+
+          if (loading) {
+            return <div className="flex items-center justify-center h-screen">Loading...</div>;
+          }
+
+          return (
+            <div className="min-h-screen bg-gray-50 p-4">
+              <div className="max-w-7xl mx-auto">
+                <div className="bg-white rounded-lg shadow-md p-6 mb-6">
+                  <h1 className="text-3xl font-bold text-gray-800 mb-4">KC Restaurant Manager</h1>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div className="md:col-span-2 relative">
+                      <div className="absolute left-3 top-3 text-gray-400"><Search /></div>
+                      <input
+                        type="text"
+                        placeholder="Search restaurants..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="w-full pl-10 pr-4 py-2 border rounded-lg"
+                      />
+                    </div>
+                    <select
+                      value={statusFilter}
+                      onChange={(e) => setStatusFilter(e.target.value)}
+                      className="px-4 py-2 border rounded-lg"
+                    >
+                      <option value="all">All Statuses</option>
+                      <option value="to-try">To Try</option>
+                      <option value="tried">Tried</option>
+                      <option value="closed">Closed</option>
+                    </select>
+                    <select
+                      value={areaFilter}
+                      onChange={(e) => setAreaFilter(e.target.value)}
+                      className="px-4 py-2 border rounded-lg"
+                    >
+                      {areas.map(area => (
+                        <option key={area} value={area}>
+                          {area === 'all' ? 'All Areas' : area}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <button
+                    onClick={() => setIsAddingNew(true)}
+                    className="mt-4 bg-green-500 text-white px-6 py-2 rounded-lg hover:bg-green-600 flex items-center gap-2"
+                  >
+                    <Plus /> Add New Restaurant
+                  </button>
+
+                  {isAddingNew && (
+                    <div className="mt-4 p-4 bg-blue-50 rounded-lg border-2 border-blue-400">
+                      <h3 className="font-semibold mb-3">Add New Restaurant</h3>
+                      <div className="space-y-3">
+                        <input
+                          type="text"
+                          value={newRestaurant.name}
+                          onChange={(e) => setNewRestaurant({...newRestaurant, name: e.target.value})}
+                          className="w-full px-3 py-2 border rounded"
+                          placeholder="Restaurant name"
+                        />
+                        <div className="grid grid-cols-2 gap-2">
+                          <select
+                            value={newRestaurant.status}
+                            onChange={(e) => setNewRestaurant({...newRestaurant, status: e.target.value})}
+                            className="px-3 py-2 border rounded"
+                          >
+                            <option value="to-try">To Try</option>
+                            <option value="tried">Tried</option>
+                            <option value="closed">Closed</option>
+                          </select>
+                          <input
+                            type="text"
+                            value={newRestaurant.area}
+                            onChange={(e) => setNewRestaurant({...newRestaurant, area: e.target.value})}
+                            className="px-3 py-2 border rounded"
+                            placeholder="Area"
+                          />
+                        </div>
+                        <input
+                          type="text"
+                          value={newRestaurant.rating}
+                          onChange={(e) => setNewRestaurant({...newRestaurant, rating: e.target.value})}
+                          className="w-full px-3 py-2 border rounded"
+                          placeholder="Rating (e.g., 4.5/5)"
+                        />
+                        <textarea
+                          value={newRestaurant.notes}
+                          onChange={(e) => setNewRestaurant({...newRestaurant, notes: e.target.value})}
+                          className="w-full px-3 py-2 border rounded"
+                          placeholder="Notes"
+                          rows="2"
+                        />
+                        <div className="flex gap-2">
+                          <button
+                            onClick={handleAddNew}
+                            className="flex-1 bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600"
+                          >
+                            Add Restaurant
+                          </button>
+                          <button
+                            onClick={() => {
+                              setIsAddingNew(false);
+                              setNewRestaurant({ name: '', status: 'to-try', area: '', notes: '', rating: '' });
+                            }}
+                            className="flex-1 bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="mt-4 grid grid-cols-3 gap-4 text-center">
+                    <div className="bg-blue-50 p-3 rounded">
+                      <div className="text-2xl font-bold text-blue-600">{toTry.length}</div>
+                      <div className="text-sm text-gray-600">To Try</div>
+                    </div>
+                    <div className="bg-green-50 p-3 rounded">
+                      <div className="text-2xl font-bold text-green-600">{tried.length}</div>
+                      <div className="text-sm text-gray-600">Tried</div>
+                    </div>
+                    <div className="bg-gray-50 p-3 rounded">
+                      <div className="text-2xl font-bold text-gray-600">{closed.length}</div>
+                      <div className="text-sm text-gray-600">Closed</div>
+                    </div>
+                  </div>
+                </div>
+
+                {toTry.length > 0 && (
+                  <div className="mb-6">
+                    <h2 className="text-2xl font-bold text-gray-800 mb-4">To Try ({toTry.length})</h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {toTry.map(restaurant => (
+                        <RestaurantCard key={restaurant.id} restaurant={restaurant} />
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {tried.length > 0 && (
+                  <div className="mb-6">
+                    <h2 className="text-2xl font-bold text-gray-800 mb-4">Tried ({tried.length})</h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {tried.map(restaurant => (
+                        <RestaurantCard key={restaurant.id} restaurant={restaurant} />
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {closed.length > 0 && (
+                  <div className="mb-6">
+                    <h2 className="text-2xl font-bold text-gray-800 mb-4">Closed ({closed.length})</h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {closed.map(restaurant => (
+                        <RestaurantCard key={restaurant.id} restaurant={restaurant} />
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {filteredRestaurants.length === 0 && (
+                  <div className="text-center py-12 text-gray-500">
+                    No restaurants found matching your filters.
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        }
+
+        ReactDOM.render(<KCRestaurantManager />, document.getElementById('root'));
+    </script>
+</body>
+</html>
